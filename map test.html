@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="en" class="map-page">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sanskaarnival Map</title>
+  <link rel="stylesheet" href="ushering.css">
+</head>
+<body>
+  <header id="welcome" class="map-heading">
+    <div class="heading-card">
+      <h1>
+        <span class="welcome-kicker">welcome to</span>
+        <span class="welcome-title">SANSKAARNIVAL</span>
+      </h1>
+    </div>
+  </header>
+
+  <section id="mapSection" class="map-section" aria-label="Sanskaarnival map section">
+    <main id="viewport" aria-label="Interactive Sanskaarnival map">
+      <div id="map">
+      <div class="cluster cluster-left"></div>
+      <div class="cluster cluster-right"></div>
+      <div class="fairground-decor" aria-hidden="true">
+        <div class="fairground-path path-bottom-end"></div>
+        <div class="fairground-path path-upper"></div>
+        <div class="fairground-path path-cross"></div>
+        <div class="fairground-path path-right-spine"></div>
+        <div class="fairground-path path-left-top"></div>
+        <div class="fairground-path path-right-top"></div>
+        <div class="fairground-path path-right-connectors"></div>
+        <span class="fairground-grass grass-one"></span>
+        <span class="fairground-grass grass-two"></span>
+        <span class="fairground-grass grass-three"></span>
+        <span class="fairground-grass grass-four"></span>
+        <span class="fairground-grass grass-five"></span>
+        <span class="fairground-grass grass-six"></span>
+        <span class="fairground-grass grass-seven"></span>
+        <span class="fairground-grass grass-eight"></span>
+      </div>
+      <div id="routeLayer"></div>
+      <div id="stalls"></div>
+
+      <div class="flag-stand" aria-hidden="true">
+        <div class="flag-rope rope-upper"></div>
+        <div class="flag-rope rope-lower"></div>
+        <span class="flag-pole pole-nw"></span>
+        <span class="flag-pole pole-ne"></span>
+        <span class="flag-pole pole-sw"></span>
+        <span class="flag-pole pole-se"></span>
+        <span class="flag-pole pole-middle-left"></span>
+        <span class="flag-pole pole-middle-right"></span>
+      </div>
+
+      <div class="festival-stage" aria-hidden="true">
+        <div class="stage-backdrop">
+          <span class="stage-curtain curtain-left"></span>
+          <span class="stage-curtain curtain-right"></span>
+        </div>
+        <div class="stage-floor"></div>
+        <div class="stage-steps"></div>
+      </div>
+
+      <div class="gamezone-label" aria-hidden="true">GAMEZONE</div>
+
+      <div class="start">start</div>
+
+      <div class="tent" aria-label="Colorful fair tent">
+        <div class="pavilion pavilion-main">
+          <div class="pavilion-roof"></div>
+          <div class="pavilion-valance"></div>
+          <div class="pavilion-post post-left"></div>
+          <div class="pavilion-post post-center"></div>
+          <div class="pavilion-post post-right"></div>
+          <div class="pavilion-curtain curtain-left"></div>
+          <div class="pavilion-curtain curtain-right"></div>
+          <div class="pavilion-shadow"></div>
+        </div>
+      </div>
+
+      <div id="stallPopup" hidden>
+        <section class="popup-card" role="dialog" aria-modal="false" aria-labelledby="popupTitle">
+          <div class="popup-search-icon" aria-hidden="true">
+            <span class="magnifier"></span>
+          </div>
+          <button id="popupClose" class="popup-close" aria-label="Close">×</button>
+          <h1 id="popupTitle"></h1>
+          <button id="showDirections" type="button">Directions</button>
+          <div class="popup-divider"></div>
+          <p id="popupDescription"></p>
+
+          <div class="popup-gallery">
+            <div class="photo-placeholder">Photo</div>
+            <div class="photo-placeholder">Photo</div>
+            <div class="photo-placeholder">Photo</div>
+          </div>
+        </section>
+      </div>
+
+      </div>
+    </main>
+
+    <div class="controls">
+      <button id="zoomIn" aria-label="Zoom in">+</button>
+      <button id="reset" aria-label="Reset map view">↺</button>
+      <button id="zoomOut" aria-label="Zoom out">−</button>
+    </div>
+    <a class="back-to-welcome" href="#welcome">↑ Welcome</a>
+  </section>
+
+  <script>
+    const viewport = document.getElementById("viewport");
+    const map = document.getElementById("map");
+    const stallsLayer = document.getElementById("stalls");
+    const routeLayer = document.getElementById("routeLayer");
+    const connectionsLayer = document.getElementById("connections");
+
+    const mapContentOffset = 750;
+    const mapWidth = 4911 + mapContentOffset;
+    const mapHeight = 3680;
+    const mapStartX = 3099.5 + mapContentOffset;
+    const rightColumnX = 4707 + mapContentOffset;
+    const rightAisleX = 4539 + mapContentOffset;
+    const rightOuterAisleX = 4687 + mapContentOffset;
+    const firstRightStallX = 4059 + mapContentOffset;
+
+    const stalls = [
+      ["stall14", 16, 80], ["stall13", 232, 80],
+      ["stall12", 448, 80], ["stall11", 664, 80],
+      ["stall10", 880, 80], ["stall9", 1096, 80],
+      ["stall8", 1312, 80], ["stall7", 1528, 80],
+      ["stall6", 1744, 80], ["stall5", 1960, 80],
+      ["stall4", 2176, 80], ["stall3", 2392, 80],
+      ["stall2", 2608, 80], ["stall1", 2824, 80],
+      ["stall15", 4059, 80], ["stall16", 4275, 80],
+      ["stall17", 4491, 80], ["stall18", 4707, 80],
+      ["stall19", 4707, 278], ["stall20", 4707, 476],
+      ["stall21", 4707, 674], ["stall22", 4707, 872],
+      ["stall23", 4707, 1070], ["stall24", 4707, 1268],
+      ["stall25", 4707, 1466], ["stall26", 4707, 1664],
+      ["stall27", 4707, 1862], ["stall28", 4707, 2060],
+      ["stall29", 4707, 2258], ["stall30", 4707, 2456],
+      ["stall31", 4707, 2654], ["stall32", 4707, 2852],
+      ["stall33", 4707, 3050], ["stall34", 4707, 3248],
+      ["stall35", 4491, 3464], ["stall36", 4275, 3464],
+      ["stall37", 4059, 3464], ["stall38", 3843, 3464],
+      ["stall39", 3627, 3464], ["stall40", 3411, 3464],
+      ["stall41", 3195, 3464], ["stall42", 2979, 3464],
+      ["stall43", 2763, 3464], ["stall44", 2547, 3464],
+      ["stall45", 2331, 3464], ["stall46", 2115, 3464],
+      ["stall47", 1899, 3464], ["stall48", 1683, 3464],
+      ["stall49", 1467, 3464], ["stall50", 1251, 3464],
+      ["stall51", 1035, 3464], ["stall52", 819, 3464],
+      ["stall53", 603, 3464], ["stall54", 387, 3464],
+      ["stall55", 171, 3464], ["stall56", -45, 3464],
+      ["stall57", -261, 3464], ["stall58", -477, 3464],
+      ["stall59", -693, 3464]
+    ].map(([name, x, y]) => [name, x + mapContentOffset, y]);
+
+    const stallWidth = 180;
+    const stallHeight = 180;
+    const stallDisplayNames = {
+      stall1: "Sanskaar Bakery Studio",
+      stall2: "The Green Boutique",
+      stall3: "The Creative Garage",
+      stall4: "The Reaction Zone",
+      stall5: "Robo Rumble",
+      stall6: "Cyberverse",
+      stall7: "art",
+      stall8: "exchange",
+      stall9: "Sanskaarnival"
+    };
+
+    for (const [name, x, y] of stalls) {
+      const box = document.createElement("div");
+      box.className = "stall";
+      box.classList.add(name);
+      const stallNumber = Number(name.slice(5));
+      if (stallNumber >= 19 && stallNumber <= 34) box.classList.add("food-stall");
+      if (stallNumber >= 35) box.classList.add("game-stall");
+      box.textContent = stallDisplayNames[name] || name;
+      if (stallDisplayNames[name]) box.classList.add("stall-named");
+      box.addEventListener("click", () => openStall(name));
+      box.style.left = `${x}px`;
+      box.style.top = `${y}px`;
+      stallsLayer.appendChild(box);
+    }
+
+    function stallBounds(name, x, y) {
+      const stallNumber = Number(name.slice(5));
+      const isGameStall = stallNumber >= 35;
+      const width = isGameStall ? stallWidth + 36 : stallWidth;
+      const left = isGameStall ? x - 18 : x;
+      const height = stallNumber >= 19 && stallNumber <= 33
+        ? stallHeight + 18
+        : stallHeight;
+
+      return { left, top: y, right: left + width, bottom: y + height, width, height };
+    }
+
+    function addLine(x1, y1, x2, y2, color = "green") {
+      const line = document.createElement("div");
+      line.className = color === "black" ? "line black" : "line";
+
+      if (y1 === y2) {
+        line.style.left = `${Math.min(x1, x2)}px`;
+        line.style.top = `${y1 - 1}px`;
+        line.style.width = `${Math.abs(x2 - x1)}px`;
+        line.style.height = "2px";
+      } else {
+        line.style.left = `${x1 - 1}px`;
+        line.style.top = `${Math.min(y1, y2)}px`;
+        line.style.width = "2px";
+        line.style.height = `${Math.abs(y2 - y1)}px`;
+      }
+
+      connectionsLayer.appendChild(line);
+    }
+
+    let current = { x: 0, y: 0, scale: 1 };
+    let target = { x: 0, y: 0, scale: 1 };
+    let fitScale = 1;
+    let animation = 0;
+    let drag = null;
+    let pinch = null;
+    const activeTouches = new Map();
+
+    function draw() {
+      current.x += (target.x - current.x) * 0.18;
+      current.y += (target.y - current.y) * 0.18;
+      current.scale += (target.scale - current.scale) * 0.18;
+
+      map.style.transform =
+        `translate3d(${current.x}px, ${current.y}px, 0) scale(${current.scale})`;
+
+      const settled =
+        Math.abs(target.x - current.x) < 0.1 &&
+        Math.abs(target.y - current.y) < 0.1 &&
+        Math.abs(target.scale - current.scale) < 0.001;
+
+      if (settled) {
+        current = { ...target };
+        animation = 0;
+      } else {
+        animation = requestAnimationFrame(draw);
+      }
+    }
+
+    function animate() {
+      if (!animation) animation = requestAnimationFrame(draw);
+    }
+
+    function getMapFit() {
+      const rect = viewport.getBoundingClientRect();
+      const fullMapScale = Math.min(rect.width / mapWidth, rect.height / mapHeight);
+      const scale = rect.width <= 600 ? rect.height / mapHeight : fullMapScale;
+      const x = rect.width <= 600
+        ? rect.width / 2 - mapStartX * scale
+        : (rect.width - mapWidth * scale) / 2;
+
+      return {
+        scale,
+        x,
+        y: (rect.height - mapHeight * scale) / 2,
+        minScale: fullMapScale * 0.7
+      };
+    }
+
+    function fitMap() {
+      const fit = getMapFit();
+      fitScale = fit.scale;
+      target.scale = fitScale;
+      target.x = fit.x;
+      target.y = fit.y;
+      current = { ...target };
+      map.style.transform =
+        `translate3d(${current.x}px, ${current.y}px, 0) scale(${current.scale})`;
+    }
+
+    function introZoom() {
+  const rect = viewport.getBoundingClientRect();
+  const fit = getMapFit();
+  fitScale = fit.scale;
+
+  const openingScale = fitScale * 2.8;
+  const startY = 112.5;
+
+  current = {
+    x: rect.width / 2 - mapStartX * openingScale,
+    y: rect.height / 2 - startY * openingScale,
+    scale: openingScale
+  };
+
+  target = { x: fit.x, y: fit.y, scale: fitScale };
+
+  map.style.transform =
+    `translate3d(${current.x}px, ${current.y}px, 0) scale(${current.scale})`;
+
+  setTimeout(animate, 500);
+}
+
+    function zoomAt(screenX, screenY, factor) {
+      const worldX = (screenX - target.x) / target.scale;
+      const worldY = (screenY - target.y) / target.scale;
+      const minScale = getMapFit().minScale;
+      const maxScale = fitScale * 6;
+
+      target.scale = Math.max(minScale, Math.min(maxScale, target.scale * factor));
+      target.x = screenX - worldX * target.scale;
+      target.y = screenY - worldY * target.scale;
+      animate();
+    }
+
+    viewport.addEventListener("wheel", event => {
+      event.preventDefault();
+      const rect = viewport.getBoundingClientRect();
+      zoomAt(
+        event.clientX - rect.left,
+        event.clientY - rect.top,
+        Math.exp(-event.deltaY * 0.001)
+      );
+    }, { passive: false });
+
+    function startPinch() {
+      const [first, second] = [...activeTouches.values()];
+      const rect = viewport.getBoundingClientRect();
+      const centerX = (first.x + second.x) / 2 - rect.left;
+      const centerY = (first.y + second.y) / 2 - rect.top;
+
+      pinch = {
+        distance: Math.max(1, Math.hypot(second.x - first.x, second.y - first.y)),
+        scale: target.scale,
+        worldX: (centerX - target.x) / target.scale,
+        worldY: (centerY - target.y) / target.scale
+      };
+
+      for (const pointerId of activeTouches.keys()) {
+        viewport.setPointerCapture(pointerId);
+      }
+      viewport.classList.add("dragging");
+    }
+
+    viewport.addEventListener("pointerdown", event => {
+      if (event.pointerType === "touch") {
+        const scrollTarget = event.target.closest("#stallPopup .popup-card");
+        activeTouches.set(event.pointerId, {
+          x: event.clientX,
+          y: event.clientY,
+          scrollTarget
+        });
+        if (activeTouches.size === 2) startPinch();
+        return;
+      }
+
+      if (event.button !== 0 || event.target.closest(".stall, .tent, #stallPopup")) return;
+      drag = { x: event.clientX, y: event.clientY, mapX: target.x, mapY: target.y };
+      viewport.classList.add("dragging");
+      viewport.setPointerCapture(event.pointerId);
+    });
+
+    viewport.addEventListener("pointermove", event => {
+      if (event.pointerType === "touch" && activeTouches.has(event.pointerId)) {
+        const previous = activeTouches.get(event.pointerId);
+        const deltaY = event.clientY - previous.y;
+        activeTouches.set(event.pointerId, {
+          ...previous,
+          x: event.clientX,
+          y: event.clientY
+        });
+
+        if (activeTouches.size === 1) {
+          if (previous.scrollTarget) {
+            previous.scrollTarget.scrollTop -= deltaY;
+          } else {
+            window.scrollBy(0, -deltaY);
+          }
+        } else if (activeTouches.size >= 2 && pinch) {
+          const [first, second] = [...activeTouches.values()];
+          const rect = viewport.getBoundingClientRect();
+          const centerX = (first.x + second.x) / 2 - rect.left;
+          const centerY = (first.y + second.y) / 2 - rect.top;
+          const distance = Math.max(1, Math.hypot(second.x - first.x, second.y - first.y));
+          const minScale = getMapFit().minScale;
+          const maxScale = fitScale * 6;
+
+          target.scale = Math.max(
+            minScale,
+            Math.min(maxScale, pinch.scale * distance / pinch.distance)
+          );
+          target.x = centerX - pinch.worldX * target.scale;
+          target.y = centerY - pinch.worldY * target.scale;
+          animate();
+        }
+        return;
+      }
+
+      if (!drag) return;
+      target.x = drag.mapX + event.clientX - drag.x;
+      target.y = drag.mapY + event.clientY - drag.y;
+      animate();
+    });
+
+    function stopDragging(event) {
+      if (event.pointerType === "touch") {
+        activeTouches.delete(event.pointerId);
+        if (activeTouches.size < 2) {
+          pinch = null;
+          viewport.classList.remove("dragging");
+        }
+        return;
+      }
+
+      drag = null;
+      viewport.classList.remove("dragging");
+    }
+
+    viewport.addEventListener("pointerup", stopDragging);
+    viewport.addEventListener("pointercancel", stopDragging);
+
+    document.getElementById("zoomIn").addEventListener("click", () => {
+      zoomAt(viewport.clientWidth / 2, viewport.clientHeight / 2, 1.4);
+    });
+
+    document.getElementById("zoomOut").addEventListener("click", () => {
+      zoomAt(viewport.clientWidth / 2, viewport.clientHeight / 2, 1 / 1.4);
+    });
+
+    document.getElementById("reset").addEventListener("click", () => {
+      clearRoute();
+      fitMap();
+    });
+    window.addEventListener("resize", fitMap);
+
+    const popup = document.getElementById("stallPopup");
+    const popupTitle = document.getElementById("popupTitle");
+    const popupDescription = document.getElementById("popupDescription");
+    const directionsButton = document.getElementById("showDirections");
+    let selectedStall = null;
+
+    const stallInfo = {
+      stall1: "Sanskaar Bakery Studio",
+      stall2: "The Green Boutique",
+      stall3: "The Creative Garage",
+      stall4: "The Reaction Zone",
+      stall5: "Robo Rumble",
+      stall6: "Cyberverse",
+      stall7: "art",
+      stall8: "exchange",
+      stall9: "Sanskaarnival",
+      stall10: "Add information and photos for Stall 10 here.",
+      stall11: "Add information and photos for Stall 11 here.",
+      stall12: "Add information and photos for Stall 12 here.",
+      stall13: "Add information and photos for Stall 13 here.",
+      stall14: "Add information and photos for Stall 14 here.",
+      stall15: "Add information and photos for Stall 15 here.",
+      stall16: "Add information and photos for Stall 16 here.",
+      stall17: "Add information and photos for Stall 17 here.",
+      stall18: "Add information and photos for Stall 18 here.",
+      stall19: "Add information and photos for Stall 19 here.",
+      stall20: "Add information and photos for Stall 20 here.",
+      stall21: "Add information and photos for Stall 21 here.",
+      stall22: "Add information and photos for Stall 22 here.",
+      stall23: "Add information and photos for Stall 23 here.",
+      stall24: "Add information and photos for Stall 24 here.",
+      stall25: "Add information and photos for Stall 25 here.",
+      stall26: "Add information and photos for Stall 26 here.",
+      stall27: "Add information and photos for Stall 27 here.",
+      stall28: "Add information and photos for Stall 28 here.",
+      stall29: "Add information and photos for Stall 29 here.",
+      stall30: "Add information and photos for Stall 30 here.",
+      stall31: "Add information and photos for Stall 31 here.",
+      stall32: "Add information and photos for Stall 32 here.",
+      stall33: "Add information and photos for Stall 33 here.",
+      stall34: "Add information and photos for Stall 34 here.",
+      stall35: "Add information and photos for Stall 35 here.",
+      stall36: "Add information and photos for Stall 36 here.",
+      stall37: "Add information and photos for Stall 37 here.",
+      stall38: "Add information and photos for Stall 38 here.",
+      stall39: "Add information and photos for Stall 39 here.",
+      stall40: "Add information and photos for Stall 40 here.",
+      stall41: "Add information and photos for Stall 41 here.",
+      stall42: "Add information and photos for Stall 42 here.",
+      stall43: "Add information and photos for Stall 43 here.",
+      stall44: "Add information and photos for Stall 44 here.",
+      stall45: "Add information and photos for Stall 45 here.",
+      stall46: "Add information and photos for Stall 46 here.",
+      stall47: "Add information and photos for Stall 47 here.",
+      stall48: "Add information and photos for Stall 48 here.",
+      stall49: "Add information and photos for Stall 49 here.",
+      stall50: "Add information and photos for Stall 50 here.",
+      stall51: "Add information and photos for Stall 51 here.",
+      stall52: "Add information and photos for Stall 52 here.",
+      stall53: "Add information and photos for Stall 53 here.",
+      stall54: "Add information and photos for Stall 54 here.",
+      stall55: "Add information and photos for Stall 55 here.",
+      stall56: "Add information and photos for Stall 56 here.",
+      stall57: "Add information and photos for Stall 57 here.",
+      stall58: "Add information and photos for Stall 58 here.",
+      stall59: "Add information and photos for Stall 59 here."
+    };
+
+    function positionPopup(centerX, aboveTop, belowTop) {
+      const left = Math.max(8, Math.min(
+        centerX - popup.offsetWidth / 2,
+        mapWidth - popup.offsetWidth - 8
+      ));
+      const top = aboveTop >= 8
+        ? aboveTop
+        : Math.min(belowTop, mapHeight - popup.offsetHeight - 8);
+
+      popup.style.left = `${left}px`;
+      popup.style.top = `${top}px`;
+    }
+
+    function openStall(name) {
+      const stall = stalls.find(([stallName]) => stallName === name);
+      if (!stall) return;
+
+      clearRoute();
+      selectedStall = name;
+      popupTitle.textContent = name;
+      popupDescription.textContent = stallInfo[name];
+      directionsButton.hidden = false;
+      popup.hidden = false;
+
+      const [, x, y] = stall;
+      const bounds = stallBounds(name, x, y);
+      positionPopup(
+        bounds.left + bounds.width / 2,
+        y - popup.offsetHeight - 12,
+        bounds.bottom + 12
+      );
+    }
+
+    function openTent(event) {
+      clearRoute();
+      selectedStall = null;
+      popupTitle.textContent = "Tent";
+      popupDescription.textContent = "Add information and photos about the tent here.";
+      directionsButton.hidden = true;
+      popup.hidden = false;
+
+      const tent = event.currentTarget;
+      const tentTop = tent.offsetTop - tent.offsetHeight / 2;
+      positionPopup(
+        tent.offsetLeft,
+        tentTop - popup.offsetHeight - 12,
+        tentTop + tent.offsetHeight + 12
+      );
+    }
+
+    function findRoute(destination) {
+      const stall = stalls.find(([name]) => name === destination);
+      if (!stall) return [];
+
+      const [, x, y] = stall;
+      const bounds = stallBounds(destination, x, y);
+      const centerX = bounds.left + bounds.width / 2;
+      const centerY = bounds.top + bounds.height / 2;
+      const segments = [];
+      const addSegment = (x1, y1, x2, y2) => {
+        if (x1 !== x2 || y1 !== y2) segments.push([x1, y1, x2, y2]);
+      };
+
+      if (x === 2824 + mapContentOffset && y === 80) {
+        addSegment(3004 + mapContentOffset, 126, 3040 + mapContentOffset, 126);
+        return segments;
+      }
+
+      if (x === firstRightStallX && y === 80) {
+        addSegment(3159 + mapContentOffset, 126, firstRightStallX, 126);
+        return segments;
+      }
+
+      if (y === 80 && (x === 16 + mapContentOffset || x === rightColumnX)) {
+        const leftSide = x === 16 + mapContentOffset;
+        const sideX = leftSide ? 204 + mapContentOffset : rightOuterAisleX;
+        const stallEdgeX = leftSide ? x + stallWidth : x;
+
+        addSegment(mapStartX, 126, mapStartX, 300);
+        addSegment(mapStartX, 300, sideX, 300);
+        addSegment(sideX, 300, sideX, centerY);
+        addSegment(sideX, centerY, stallEdgeX, centerY);
+        return segments;
+      }
+
+      if (y === 80) {
+        addSegment(mapStartX, 126, mapStartX, 278);
+        addSegment(mapStartX, 278, centerX, 278);
+        addSegment(centerX, 278, centerX, y + bounds.height);
+        return segments;
+      }
+
+      if (y >= 3464) {
+        const sideX = rightAisleX;
+        addSegment(mapStartX, 126, mapStartX, 300);
+        addSegment(mapStartX, 300, sideX, 300);
+        addSegment(sideX, 300, sideX, 3446);
+        addSegment(sideX, 3446, centerX, 3446);
+        addSegment(centerX, 3446, centerX, y);
+        return segments;
+      }
+
+      const sideX = rightAisleX;
+      const stallEdgeX = x;
+
+      addSegment(mapStartX, 126, mapStartX, 300);
+      addSegment(mapStartX, 300, sideX, 300);
+      addSegment(sideX, 300, sideX, centerY);
+      addSegment(sideX, centerY, stallEdgeX, centerY);
+      return segments;
+    }
+
+    function drawRoute(destination) {
+      clearRoute();
+      const path = findRoute(destination);
+      if (path.length === 0) return;
+
+      for (const [x1, y1, x2, y2] of path) {
+        const segment = document.createElement("div");
+        segment.className = "route-segment";
+
+        if (y1 === y2) {
+          segment.style.left = `${Math.min(x1, x2)}px`;
+          segment.style.top = `${y1 - 4}px`;
+          segment.style.width = `${Math.abs(x2 - x1)}px`;
+          segment.style.height = "8px";
+        } else {
+          segment.style.left = `${x1 - 4}px`;
+          segment.style.top = `${Math.min(y1, y2)}px`;
+          segment.style.width = "8px";
+          segment.style.height = `${Math.abs(y2 - y1)}px`;
+        }
+
+        routeLayer.appendChild(segment);
+      }
+
+      const destinationBox = [...stallsLayer.children].find(
+        box => box.classList.contains(destination)
+      );
+      if (destinationBox) destinationBox.classList.add("route-destination");
+    }
+
+    function zoomToRoute(destination) {
+      const path = findRoute(destination);
+      const stall = stalls.find(([name]) => name === destination);
+      if (path.length === 0 || !stall) return;
+
+      const [, stallX, stallY] = stall;
+      const bounds = stallBounds(destination, stallX, stallY);
+
+      for (const [x1, y1, x2, y2] of path) {
+        bounds.left = Math.min(bounds.left, x1, x2);
+        bounds.top = Math.min(bounds.top, y1, y2);
+        bounds.right = Math.max(bounds.right, x1, x2);
+        bounds.bottom = Math.max(bounds.bottom, y1, y2);
+      }
+
+      const rect = viewport.getBoundingClientRect();
+      const padding = 64;
+      const routeScale = Math.min(
+        (rect.width - padding * 2) / (bounds.right - bounds.left),
+        (rect.height - padding * 2) / (bounds.bottom - bounds.top)
+      );
+
+      target.scale = Math.max(
+        getMapFit().minScale,
+        Math.min(fitScale * 6, routeScale)
+      );
+      target.x = rect.width / 2 - ((bounds.left + bounds.right) / 2) * target.scale;
+      target.y = rect.height / 2 - ((bounds.top + bounds.bottom) / 2) * target.scale;
+      animate();
+    }
+
+    function clearRoute() {
+      routeLayer.replaceChildren();
+      stallsLayer.querySelector(".route-destination")
+        ?.classList.remove("route-destination");
+      directionsButton.textContent = "Directions";
+      directionsButton.setAttribute("aria-pressed", "false");
+    }
+
+    directionsButton.addEventListener("click", () => {
+      if (!selectedStall) return;
+
+      drawRoute(selectedStall);
+      zoomToRoute(selectedStall);
+      popup.hidden = true;
+    });
+
+    document.getElementById("popupClose").addEventListener("click", () => {
+      popup.hidden = true;
+    });
+
+    const tentTemplate = document.querySelector(".tent");
+    const additionalTentPositions = [
+      [1395 + mapContentOffset, 780],
+      [2305 + mapContentOffset, 780],
+      [3365 + mapContentOffset, 780],
+      [2320 + mapContentOffset, 1905]
+    ];
+
+    for (const [x, y] of additionalTentPositions) {
+      const tentCopy = tentTemplate.cloneNode(true);
+      tentCopy.classList.add("additional-tent");
+      tentCopy.style.left = `${x}px`;
+      tentCopy.style.top = `${y}px`;
+      map.appendChild(tentCopy);
+    }
+
+    const flagStand = document.querySelector(".flag-stand");
+    const flagColors = ["#d83a86", "#f0c838", "#2386b9", "#8ebc47"];
+    let flagIndex = 0;
+
+    for (const side of ["top", "right", "bottom", "left"]) {
+      const vertical = side === "left" || side === "right";
+      const length = vertical ? flagStand.offsetHeight : flagStand.offsetWidth;
+      for (let position = 12; position < length - 12; position += 30) {
+        const flag = document.createElement("span");
+        flag.className = `stand-flag ${side}`;
+        flag.style.setProperty("--flag-color", flagColors[flagIndex % flagColors.length]);
+        flagIndex += 1;
+        flag.style.left = vertical
+          ? (side === "left" ? "0px" : `${flagStand.offsetWidth - 24}px`)
+          : `${position}px`;
+        flag.style.top = vertical
+          ? `${position}px`
+          : (side === "top" ? "0px" : `${flagStand.offsetHeight - 30}px`);
+        flagStand.appendChild(flag);
+      }
+    }
+
+    for (const top of [164, 344]) {
+      for (let left = 12; left < flagStand.offsetWidth - 12; left += 30) {
+        const flag = document.createElement("span");
+        flag.className = "stand-flag interior";
+        flag.style.setProperty("--flag-color", flagColors[flagIndex % flagColors.length]);
+        flagIndex += 1;
+        flag.style.left = `${left}px`;
+        flag.style.top = `${top}px`;
+        flagStand.appendChild(flag);
+      }
+    }
+
+    document.querySelectorAll(".tent").forEach(tent => {
+      tent.addEventListener("click", openTent);
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") popup.hidden = true;
+    });
+
+    let mapIntroStarted = false;
+    const mapSection = document.getElementById("mapSection");
+    const mapObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+
+        mapSection.classList.add("visible");
+        if (!mapIntroStarted) {
+          mapIntroStarted = true;
+          introZoom();
+        }
+      }
+    }, { threshold: 0.2 });
+
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
+    mapObserver.observe(mapSection);
+  </script>
+</body>
+</html>
