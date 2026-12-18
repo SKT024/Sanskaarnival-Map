@@ -8,11 +8,14 @@
 </head>
 <body>
   <header id="welcome" class="map-heading">
-    <div class="heading-card">
-      <h1>
-        <span class="welcome-kicker">welcome to</span>
-        <span class="welcome-title">SANSKAARNIVAL</span>
-      </h1>
+    <div class="welcome-stack">
+      <div class="heading-card">
+        <h1>
+          <span class="welcome-kicker">welcome to</span>
+          <span class="welcome-title">SANSKAARNIVAL</span>
+        </h1>
+      </div>
+      <p class="scroll-prompt">scroll down</p>
     </div>
   </header>
 
@@ -52,7 +55,7 @@
         <span class="flag-pole pole-middle-right"></span>
       </div>
 
-      <div class="festival-stage" aria-hidden="true">
+      <div class="festival-stage" role="button" tabindex="0" aria-label="Cultural event">
         <div class="stage-backdrop">
           <span class="stage-curtain curtain-left"></span>
           <span class="stage-curtain curtain-right"></span>
@@ -62,6 +65,7 @@
       </div>
 
       <div class="gamezone-label" aria-hidden="true">GAMEZONE</div>
+      <div class="foodzone-label" aria-hidden="true">FOOD ZONE</div>
 
       <div class="start">start</div>
 
@@ -517,6 +521,7 @@
       if (!stall) return;
 
       clearRoute();
+      popup.classList.remove("stage-popup");
       selectedStall = name;
       popupTitle.textContent = name;
       popupDescription.textContent = stallInfo[name];
@@ -532,20 +537,28 @@
       );
     }
 
-    function openTent(event) {
+    function openMapFeature(title, description, element) {
       clearRoute();
+      popup.classList.toggle("stage-popup", element.classList.contains("festival-stage"));
       selectedStall = null;
-      popupTitle.textContent = "Tent";
-      popupDescription.textContent = "Add information and photos about the tent here.";
+      popupTitle.textContent = title;
+      popupDescription.textContent = description;
       directionsButton.hidden = true;
       popup.hidden = false;
 
-      const tent = event.currentTarget;
-      const tentTop = tent.offsetTop - tent.offsetHeight / 2;
+      const featureCenterY = element.offsetTop + element.offsetHeight / 2;
       positionPopup(
-        tent.offsetLeft,
-        tentTop - popup.offsetHeight - 12,
-        tentTop + tent.offsetHeight + 12
+        element.offsetLeft + element.offsetWidth / 2,
+        featureCenterY - popup.offsetHeight - 12,
+        featureCenterY + 12
+      );
+    }
+
+    function openTent(event) {
+      openMapFeature(
+        "Tent",
+        "Add information and photos about the tent here.",
+        event.currentTarget
       );
     }
 
@@ -744,6 +757,18 @@
 
     document.querySelectorAll(".tent").forEach(tent => {
       tent.addEventListener("click", openTent);
+    });
+
+    const festivalStage = document.querySelector(".festival-stage");
+    const openFestivalPopup = () => {
+      openMapFeature("Cultural event", "", festivalStage);
+    };
+    festivalStage.addEventListener("click", openFestivalPopup);
+    festivalStage.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openFestivalPopup();
+      }
     });
 
     document.addEventListener("keydown", event => {
